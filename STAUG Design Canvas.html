@@ -1,0 +1,182 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>STAUG · Design Canvas</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #f0eee9; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+    /* Each artboard needs to isolate its own CSS vars — the canvas default dir-a light is set on :root, so we scope */
+    [data-ab] { overflow: hidden; border-radius: 2px; }
+
+    /* System / brand exploration cards */
+    .sys-card { display: flex; flex-direction: column; height: 100%; }
+    .swatch-row { display: flex; gap: 2px; }
+    .swatch { flex: 1; height: 22px; }
+    .type-sample { font-family: var(--font-display); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="components/shared.jsx"></script>
+<script type="text/babel" src="components/data.jsx"></script>
+<script type="text/babel" src="components/musician.jsx"></script>
+<script type="text/babel" src="components/library.jsx"></script>
+<script type="text/babel" src="components/playlist.jsx"></script>
+<script type="text/babel" src="components/projection.jsx"></script>
+
+<script type="text/babel">
+// ─── Design system / brand cards (per direction) ─────────────────────────
+function SystemCard({ dir, title, mood, accentName, typeText, typeDisplay }) {
+  return (
+    <div className={`dir-${dir}`} style={{
+      width: '100%', height: '100%', background: 'var(--bg)', color: 'var(--text)',
+      fontFamily: 'var(--font-text)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <BrandMark dir={dir} size={22} />
+        <span className="chip chip-accent">{'Direction ' + dir.toUpperCase()}</span>
+      </div>
+      <div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 600, lineHeight: 1.05 }}>{title}</div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>{mood}</div>
+      </div>
+
+      <div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.14em', color: 'var(--text-faint)', textTransform: 'uppercase', marginBottom: 6 }}>Palette</div>
+        <div className="swatch-row" style={{ borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
+          <div className="swatch" style={{ background: 'var(--bg)' }} />
+          <div className="swatch" style={{ background: 'var(--bg-sunken)' }} />
+          <div className="swatch" style={{ background: 'var(--bg-raised)' }} />
+          <div className="swatch" style={{ background: 'var(--border)' }} />
+          <div className="swatch" style={{ background: 'var(--text-faint)' }} />
+          <div className="swatch" style={{ background: 'var(--text-muted)' }} />
+          <div className="swatch" style={{ background: 'var(--text)' }} />
+          <div className="swatch" style={{ background: 'var(--accent)' }} />
+          <div className="swatch" style={{ background: 'var(--chord)' }} />
+        </div>
+        <div style={{ display: 'flex', gap: 10, fontSize: 10, color: 'var(--text-faint)', fontFamily: 'var(--font-mono)', marginTop: 4 }}>
+          <span>bg / sunken / raised</span><span style={{ flex: 1 }} /><span>accent: {accentName}</span>
+        </div>
+      </div>
+
+      <div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.14em', color: 'var(--text-faint)', textTransform: 'uppercase', marginBottom: 8 }}>Type</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 600, lineHeight: 1.1 }}>Amazing Grace</div>
+        <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 2 }}>John Newton · 1779</div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--chord)', marginTop: 10, fontWeight: 700 }}>G     G/B    C     G</div>
+        <div style={{ fontSize: 14, color: 'var(--text)' }}>Amazing grace, how sweet the sound</div>
+        <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 10, fontFamily: 'var(--font-mono)' }}>{typeDisplay} · {typeText}</div>
+      </div>
+
+      <div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.14em', color: 'var(--text-faint)', textTransform: 'uppercase', marginBottom: 8 }}>Components</div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button className="btn btn-primary">Go live</button>
+          <button className="btn">Share link</button>
+          <span className="chip">hymn</span>
+          <span className="chip chip-accent">communion</span>
+          <span className="key-badge">G</span>
+          <span className="key-badge" style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}>A♭</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArtboardWrap({ children, bg = 'var(--bg)' }) {
+  return <div style={{ width: '100%', height: '100%', overflow: 'hidden', background: bg }}>{children}</div>;
+}
+
+function App() {
+  return (
+    <DesignCanvas>
+      {/* 00 — Design system & brand */}
+      <DCSection id="system" title="00 · Design system" subtitle="Three directions — pick the mood, then mix‑and‑match tokens via Tweaks on the prototype">
+        <DCArtboard id="sys-a" label="A · Conservative — warm parchment + indigo" width={520} height={640}>
+          <SystemCard dir="a" title="Reverent, considered." mood="Warm parchment, deep indigo. Serif display + humanist sans. Calm for readers — tuned for long song lookups and rehearsals."
+            accentName="indigo · oklch(42% 0.12 270)" typeText="IBM Plex Sans (body)" typeDisplay="Crimson Pro (display)" />
+        </DCArtboard>
+        <DCArtboard id="sys-b" label="B · Modern — clean neutrals + emerald" width={520} height={640}>
+          <SystemCard dir="b" title="Calm tool, efficient." mood="Cool off‑white, crisp Geist, emerald accent. Feels like a modern product (Linear‑adjacent) with no visual noise."
+            accentName="emerald · oklch(52% 0.14 155)" typeText="Geist (body + display)" typeDisplay="Geist Mono (chords)" />
+        </DCArtboard>
+        <DCArtboard id="sys-c" label="C · Bold — dark stage + amber" width={520} height={640}>
+          <SystemCard dir="c" title="Stage‑ready, devotional." mood="Warm ink background, amber gold, italic Fraunces. Dark‑mode‑first. Low eye strain in dim sanctuaries; light panels for editing."
+            accentName="amber · oklch(78% 0.15 75)" typeText="Inter (body)" typeDisplay="Fraunces (display)" />
+        </DCArtboard>
+      </DCSection>
+
+      {/* 01 — Auth */}
+      <DCSection id="auth" title="01 · Auth" subtitle="Login · Register (from invite) · Password reset — bilingual‑ready, one branded panel + one form panel">
+        <DCArtboard id="login-a" label="A · Login" width={1100} height={640}><ArtboardWrap><AuthScreen dir="a" variant="login" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="register-b" label="B · Register from invite" width={1100} height={640}><ArtboardWrap><AuthScreen dir="b" variant="register" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="reset-c" label="C · Reset password (dark)" width={1100} height={640}><ArtboardWrap><AuthScreen dir="c" variant="reset" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 02 — Dashboard */}
+      <DCSection id="dashboard" title="02 · Dashboard" subtitle="Role‑aware landing — upcoming sets, recent songs, quick actions">
+        <DCArtboard id="dash-a" label="A · Conservative" width={1280} height={800}><ArtboardWrap><Dashboard dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="dash-b" label="B · Modern" width={1280} height={800}><ArtboardWrap><Dashboard dir="b" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="dash-c" label="C · Bold (dark)" width={1280} height={800}><ArtboardWrap><Dashboard dir="c" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 03 — Musician role — Song Library & Editor */}
+      <DCSection id="library" title="03 · Song Library — Musician / Admin" subtitle="Searchable list with inline preview; full editor with ChordPro syntax">
+        <DCArtboard id="lib-a" label="A · Library" width={1280} height={800}><ArtboardWrap><SongLibrary dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="lib-b" label="B · Library" width={1280} height={800}><ArtboardWrap><SongLibrary dir="b" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="lib-c" label="C · Library (dark)" width={1280} height={800}><ArtboardWrap><SongLibrary dir="c" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="edit-a" label="A · Song editor" width={1280} height={800}><ArtboardWrap><SongEditor dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="edit-b" label="B · Song editor" width={1280} height={800}><ArtboardWrap><SongEditor dir="b" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 04 — Musician View */}
+      <DCSection id="musician" title="04 · Musician View" subtitle="Core screen — chords above lyrics, live transpose, metronome, sheet PDF, preview. Desktop primary.">
+        <DCArtboard id="mus-a-light" label="A · Light" width={1280} height={820}><ArtboardWrap><MusicianView dir="a" mode="light" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="mus-a-dark" label="A · Dark" width={1280} height={820}><ArtboardWrap><MusicianView dir="a" mode="dark" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="mus-b-light" label="B · Light" width={1280} height={820}><ArtboardWrap><MusicianView dir="b" mode="light" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="mus-c-dark" label="C · Dark stage" width={1280} height={820}><ArtboardWrap><MusicianView dir="c" mode="dark" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 05 — Playlist Builder + Share */}
+      <DCSection id="playlists" title="05 · Playlists & share" subtitle="Builder with drag‑and‑drop, per‑song key/notes, tags, share modes, duplicate, export">
+        <DCArtboard id="pl-a" label="A · Builder" width={1280} height={800}><ArtboardWrap><PlaylistBuilder dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="pl-b" label="B · Builder" width={1280} height={800}><ArtboardWrap><PlaylistBuilder dir="b" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="pl-c" label="C · Builder (dark)" width={1280} height={800}><ArtboardWrap><PlaylistBuilder dir="c" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="share-a" label="Shared musician link · read-only · no login" width={720} height={800}><ArtboardWrap><MusicianShareView dir="a" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 06 — Projection Controller */}
+      <DCSection id="proj-ctl" title="06 · Projection Controller" subtitle="Projectionist role · split-panel · keyboard-driven · always dark (low eye strain in the booth)">
+        <DCArtboard id="ctl-a" label="A · Controller" width={1440} height={820}><ArtboardWrap><ProjectionController dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="ctl-b" label="B · Controller" width={1440} height={820}><ArtboardWrap><ProjectionController dir="b" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="ctl-c" label="C · Controller (amber)" width={1440} height={820}><ArtboardWrap><ProjectionController dir="c" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 07 — Projection Display */}
+      <DCSection id="proj-disp" title="07 · Projection Display" subtitle="Fullscreen lyrics‑only output — receives slides via WebSocket. 16:9 & 4:3 tested.">
+        <DCArtboard id="disp-solid" label="Solid black · minimal" width={1280} height={720}><ArtboardWrap><ProjectionDisplay dir="a" bg="solid" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="disp-grad" label="Warm gradient background" width={1280} height={720}><ArtboardWrap><ProjectionDisplay dir="c" bg="image" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="disp-43" label="4:3 aspect" width={960} height={720}><ArtboardWrap><ProjectionDisplay dir="a" bg="solid" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+
+      {/* 08 — Admin */}
+      <DCSection id="admin" title="08 · Admin Panel" subtitle="Users, import/export, songbooks, settings — Admin role only">
+        <DCArtboard id="adm-a" label="A · Users" width={1280} height={800}><ArtboardWrap><AdminPanel dir="a" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="adm-b" label="B · Users" width={1280} height={800}><ArtboardWrap><AdminPanel dir="b" /></ArtboardWrap></DCArtboard>
+        <DCArtboard id="imp-a" label="A · Import from VideoPsalm" width={1280} height={800}><ArtboardWrap><ImportScreen dir="a" /></ArtboardWrap></DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

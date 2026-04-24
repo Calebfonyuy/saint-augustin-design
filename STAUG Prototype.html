@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>STAUG · Prototype</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    html, body { margin: 0; padding: 0; background: var(--bg); height: 100%; font-family: var(--font-text); color: var(--text); }
+    * { box-sizing: border-box; }
+    #root { height: 100vh; overflow: hidden; }
+    button { font-family: inherit; }
+    input, textarea { font-family: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Density overrides */
+    [data-density="compact"] { --row-py: 6px; --pad: 14px; --font-body: 13px; --font-lyric: 16px; }
+    [data-density="comfy"]   { --row-py: 14px; --pad: 26px; --font-body: 15px; --font-lyric: 19px; }
+    [data-density="regular"] { --row-py: 10px; --pad: 20px; --font-body: 14px; --font-lyric: 17px; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="dir-a" data-density="regular">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="components/shared.jsx"></script>
+<script type="text/babel" src="components/data.jsx"></script>
+<script type="text/babel" src="components/proto-screens.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentHue": 270,
+  "displayFont": "Crimson Pro",
+  "bodyFont": "IBM Plex Sans",
+  "density": "regular",
+  "projFontSize": 56,
+  "projAlign": "center",
+  "projBg": "solid",
+  "dark": false
+}/*EDITMODE-END*/;
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [route, setRoute] = React.useState('login');
+  const [activeSongId, setActiveSongId] = React.useState(7);
+  const [activePlaylistId, setActivePlaylistId] = React.useState(1);
+
+  // Apply density + dark on body
+  React.useEffect(() => {
+    document.body.dataset.density = t.density;
+    document.body.classList.toggle('dark', !!t.dark && route !== 'controller' && route !== 'display');
+  }, [t.density, t.dark, route]);
+
+  // Projection controller + display are always dark-themed; toggle at render.
+  const forceDark = route === 'controller' || route === 'display';
+
+  // Apply tweaked accent hue + fonts via inline style on <html>
+  React.useEffect(() => {
+    const r = document.documentElement;
+    r.style.setProperty('--accent', `oklch(42% 0.12 ${t.accentHue})`);
+    r.style.setProperty('--accent-soft', `oklch(94% 0.04 ${t.accentHue})`);
+    r.style.setProperty('--font-display', `'${t.displayFont}', Georgia, serif`);
+    r.style.setProperty('--font-text', `'${t.bodyFont}', system-ui, sans-serif`);
+  }, [t.accentHue, t.displayFont, t.bodyFont]);
+
+  const nav = (to, opts = {}) => {
+    if (opts.songId) setActiveSongId(opts.songId);
+    if (opts.playlistId) setActivePlaylistId(opts.playlistId);
+    setRoute(to);
+  };
+
+  const screens = {
+    login:      <LoginScreen nav={nav} />,
+    dashboard:  <DashboardScreen nav={nav} />,
+    library:    <LibraryScreen nav={nav} activeId={activeSongId} setActiveId={setActiveSongId} />,
+    editor:     <EditorScreen nav={nav} />,
+    musician:   <MusicianScreen nav={nav} />,
+    playlists:  <PlaylistsIndex nav={nav} />,
+    playlist:   <PlaylistScreen nav={nav} id={activePlaylistId} />,
+    controller: <ControllerScreen nav={nav} tweaks={t} />,
+    display:    <DisplayScreen nav={nav} tweaks={t} />,
+    admin:      <AdminScreen nav={nav} />,
+    import:     <ImportScreenProto nav={nav} />,
+    share:      <SharedMusicianScreen nav={nav} />,
+  };
+
+  return (
+    <div className={`dir-a ${forceDark ? 'dark' : (t.dark ? 'dark' : '')}`}
+         style={{ width: '100%', height: '100%', background: 'var(--bg)', color: 'var(--text)' }}>
+      {screens[route]}
+
+      {/* Tweaks panel (host-visible toggle) */}
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Theme" />
+        <TweakSlider label="Accent hue" value={t.accentHue} min={0} max={360} step={5} unit="°"
+                     onChange={(v) => setTweak('accentHue', v)} />
+        <TweakToggle label="Dark mode" value={!!t.dark}
+                     onChange={(v) => setTweak('dark', v)} />
+        <TweakSection label="Typography" />
+        <TweakSelect label="Display font" value={t.displayFont}
+                     options={['Crimson Pro', 'Fraunces', 'Playfair Display', 'Iowan Old Style']}
+                     onChange={(v) => setTweak('displayFont', v)} />
+        <TweakSelect label="Body font" value={t.bodyFont}
+                     options={['IBM Plex Sans', 'Inter', 'Geist', 'system-ui']}
+                     onChange={(v) => setTweak('bodyFont', v)} />
+        <TweakRadio  label="Density" value={t.density} options={['compact','regular','comfy']}
+                     onChange={(v) => setTweak('density', v)} />
+        <TweakSection label="Projection" />
+        <TweakSlider label="Font size" value={t.projFontSize} min={32} max={96} step={2} unit="px"
+                     onChange={(v) => setTweak('projFontSize', v)} />
+        <TweakRadio  label="Align" value={t.projAlign} options={['left','center','right']}
+                     onChange={(v) => setTweak('projAlign', v)} />
+        <TweakRadio  label="Background" value={t.projBg} options={['solid','gradient']}
+                     onChange={(v) => setTweak('projBg', v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
